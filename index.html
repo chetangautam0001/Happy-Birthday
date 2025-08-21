@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>🎂 Birthday Card</title>
+  <style>
+    html, body { margin:0; padding:0; height:100%; }
+    body {
+      font-family: sans-serif;
+      display:flex;
+      flex-direction:column;
+      justify-content:center;
+      align-items:center;
+      overflow:hidden;
+      background: linear-gradient(155deg, #d62ebd, #f097e7, #e42a49);
+    }
+    #confettiCanvas {
+      position:fixed; top:0; left:0;
+      width:100vw; height:100vh;
+      z-index:1; pointer-events:none;
+    }
+    .card {
+      background:white;
+      border-radius:15px;
+      max-width:320px; width:90%;
+      box-shadow:0 4px 12px rgba(0,0,0,0.2);
+      text-align:center;
+      position:relative; z-index:2;
+      overflow:hidden;
+    }
+    .card img { width:100%; display:block; }
+    .card .content { padding:15px; }
+    .card p {
+      margin:0 0 15px;
+      color:#333;
+      line-height:1.4;
+    }
+    .toggle-btn, #muteBtn {
+      background-color: #e673e8;
+      border: none;
+      color: white;
+      padding: 10px;
+      width: 100%;
+      font-size: 1.1rem;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    .toggle-btn:hover, #muteBtn:hover {
+      background-color: #ea9fe7;
+    }
+    .hidden { display: none; }
+  
+  </style>
+</head>
+<body>
+
+  <audio id="bgMusic" src="music.mp3" loop muted></audio>
+
+
+  <canvas id="confettiCanvas"></canvas>
+
+
+  <div class="card">
+    <img src="premium_photo-1663839412026-51a44cfadfb8.jpeg" alt="Birthday Image">
+    <button class="toggle-btn" onclick="toggleMsg()">– Click Here –</button>
+    <div class="content hidden" id="bdayMsg">
+      <p id="msgText">Wishing you the happiest of birthdays...</p>
+    </div>
+    <button id="muteBtn">🔇 Mute</button>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <script>
+    const canvas = document.getElementById('confettiCanvas');
+    const myConfetti = confetti.create(canvas, { resize: true, useWorker: true });
+    const audio = document.getElementById('bgMusic');
+    const muteBtn = document.getElementById('muteBtn');
+
+    function celebrate() {
+      myConfetti({ particleCount:200, spread:70, origin:{y:0.6} });
+    }
+
+    function toggleMsg() {
+      const msg = document.getElementById('bdayMsg');
+      const btn = document.querySelector('.toggle-btn');
+
+      if (msg.style.display === 'block') {
+        msg.style.display = 'none';
+        btn.textContent = '– Click Here –';
+      } else {
+        const name = prompt('Enter Your Name:', 'Friend');
+        const displayName = name ? name.trim() : 'Friend';
+        document.getElementById('msgText').textContent =
+          `Happy Birthday, ${displayName}! May your life continue to hit all the right notes, and the rhythm of your happiness never skips a beat.`;
+
+        msg.style.display = 'block';
+        celebrate();
+        btn.textContent = 'This is For You';
+
+      
+        audio.muted = false;
+        audio.currentTime = 0;
+        audio.play().catch(err => console.warn('Audio play failed:', err));
+      }
+    }
+
+    muteBtn.onclick = () => {
+      audio.muted = !audio.muted;
+      muteBtn.textContent = audio.muted ? '🔊 Unmute' : '🔇 Mute';
+    };
+  </script>
+</body>
+</html>
